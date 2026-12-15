@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Synesthesia Studio — Experimento Sensorial Concepción</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --surface: #141822;
+      --surface-hover: #1c2230;
+      --border: #262e40;
+      --text: #eef2f8;
+      --muted: #94a3b8;
+      --accent: #7c5cff;
+      --accent-glow: rgba(124, 92, 255, 0.28);
+      --cyan: #22d3ee;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #161b2e 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      padding: 20px 16px 64px;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+      padding-top: 12px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      background: rgba(34, 211, 238, 0.1);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+      max-width: 580px;
+      margin: 0 auto;
+    }
+
+    .progress-wrap {
+      margin: 24px 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      height: 8px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--cyan));
+      transition: width 0.35s ease;
+    }
+    .step-indicator {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+    }
+
+    .place-image-wrap {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-bottom: 24px;
+      background: #07090d;
+    }
+    .place-image-wrap img {
+      width: 100%;
+      max-height: 380px;
+      object-fit: cover;
+      display: block;
+    }
+    .place-tag {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(11, 13, 18, 0.8);
+      backdrop-filter: blur(6px);
+      padding: 4px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .q-block {
+      margin-bottom: 26px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+    }
+    .q-block:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+    .q-title {
+      font-weight: 600;
+      font-size: 1rem;
+      margin-bottom: 12px;
+      display: block;
+    }
+    .q-hint {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 400;
+      display: block;
+      margin-top: 2px;
+    }
+
+    .options-grid {
+      display: grid;
+      gap: 10px;
+    }
+    .option-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: rgba(255,255,255,0.02);
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      font-size: 0.92rem;
+    }
+    .option-item:hover {
+      background: var(--surface-hover);
+      border-color: #3b4763;
+    }
+    .option-item input {
+      margin-top: 3px;
+      accent-color: var(--accent);
+      transform: scale(1.15);
+    }
+    .option-item.selected {
+      border-color: var(--accent);
+      background: rgba(124, 92, 255, 0.12);
+    }
+
+    .slider-wrap {
+      padding: 8px 4px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 6px;
+    }
+    .slider-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 8px;
+      gap: 12px;
+    }
+    .slider-labels span:last-child { text-align: right; }
+    .slider-val {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--cyan);
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    input[type="text"],
+    input[type="email"] {
+      width: 100%;
+      background: #0d1017;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+    }
+    input[type="text"]:focus,
+    input[type="email"]:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .field-group {
+      margin-bottom: 16px;
+    }
+    .field-group:last-child {
+      margin-bottom: 0;
+    }
+    .field-label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .field-optional {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 400;
+      margin-left: 4px;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 24px;
+    }
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 13px 22px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s;
+    }
+    button:hover { opacity: 0.92; transform: translateY(-1px); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+    button.secondary {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    button.secondary:hover {
+      color: var(--text);
+      border-color: #475569;
+    }
+
+    .hidden { display: none; }
+    .error-msg {
+      color: #f87171;
+      font-size: 0.85rem;
+      margin-top: 12px;
+      text-align: right;
+    }
+
+    .success-box {
+      text-align: center;
+      padding: 36px 20px;
+    }
+    .success-box h2 { margin-bottom: 10px; font-size: 1.5rem; }
+    .success-box p { color: var(--muted); margin-bottom: 24px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="badge">Synesthesia Studio · Investigación</span>
+      <h1>Percepción Sensorial de Concepción</h1>
+      <p class="subtitle">
+        Observa cada imagen y responde cómo se siente el lugar más allá de lo visual: su sonido imaginado, textura, temperatura y forma abstracta. Toma ~3 minutos.
+      </p>
+    </header>
+
+    <div id="progressContainer">
+      <div class="step-indicator">
+        <span id="stepText">Inicio</span>
+        <span id="percentText">0%</span>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+    </div>
+
+    <form id="surveyForm"></form>
+
+    <div id="thankYouScreen" class="card success-box hidden">
+      <h2>¡Gracias por aportar tu percepción!</h2>
+      <p>Tus respuestas ya fueron registradas y ayudarán a calibrar el motor audiovisual de Synesthesia Studio.</p>
+      <button type="button" class="secondary" id="downloadJsonBtn">Descargar copia de mis datos (JSON)</button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURACIÓN: Pega aquí la URL de tu Google Apps Script (/exec)
+    // =========================================================================
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxcnoSCei6xvtqA5oWJZyRXQ7Wtqjqw-0eMbaI2QmD04W5q0GJVW99-i85Lu-_S6BHxRQ/exec";
+
+    // Define aquí tus 3 lugares de Concepción y sus rutas de imagen
+    const PLACES = [
+      {
+        id: "conce_lugar_1",
+        label: "Espacio 01 / 03",
+        image: "lugar1.jpg",
+        fallback: "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=1000&q=80"
+      },
+      {
+        id: "conce_lugar_2",
+        label: "Espacio 02 / 03",
+        image: "lugar2.jpg",
+        fallback: "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?auto=format&fit=crop&w=1000&q=80"
+      },
+      {
+        id: "conce_lugar_3",
+        label: "Espacio 03 / 03",
+        image: "lugar3.jpg",
+        fallback: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1000&q=80"
+      }
+    ];
+
+    const respondentId = "usr_" + Math.random().toString(36).substring(2, 9);
+    const participantInfo = { name: "", email: "" };
+
+    // Paso 0 = Datos iniciales opcionales; pasos 1..3 = Lugares 1..3
+    let currentStep = 0;
+    const collectedResponses = [];
+    let finalPayload = null;
+
+    const formEl = document.getElementById("surveyForm");
+    const progressBar = document.getElementById("progressBar");
+    const stepText = document.getElementById("stepText");
+    const percentText = document.getElementById("percentText");
+
+    function updateProgress() {
+      const totalSteps = PLACES.length + 1;
+      const pct = Math.round((currentStep / totalSteps) * 100);
+      progressBar.style.width = pct + "%";
+      if (currentStep === 0) {
+        stepText.textContent = "Datos iniciales (opcionales)";
+      } else {
+        stepText.textContent = `Lugar ${currentStep} de ${PLACES.length}`;
+      }
+      percentText.textContent = `${pct}%`;
+    }
+
+    function renderStep(step) {
+      updateProgress();
+
+      if (step === 0) {
+        formEl.innerHTML = `
+          <div class="card">
+            <div class="q-block">
+              <label class="q-title">Antes de comenzar</label>
+              <span class="q-hint" style="margin-bottom: 16px;">
+                Puedes dejar ambos campos en blanco y responder de forma anónima, o indicarlos si quieres que sepamos quién respondió.
+              </span>
+
+              <div class="field-group">
+                <label class="field-label" for="participantName">
+                  Nombre o apodo <span class="field-optional">(no obligatorio)</span>
+                </label>
+                <input
+                  type="text"
+                  id="participantName"
+                  name="participant_name"
+                  maxlength="80"
+                  placeholder="Ej: Pablo o anónimo"
+                  value="${escapeAttr(participantInfo.name)}"
+                />
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="participantEmail">
+                  Correo electrónico <span class="field-optional">(no obligatorio)</span>
+                </label>
+                <input
+                  type="email"
+                  id="participantEmail"
+                  name="participant_email"
+                  maxlength="120"
+                  placeholder="Ej: nombre@correo.cl"
+                  value="${escapeAttr(participantInfo.email)}"
+                />
+              </div>
+            </div>
+
+            <div class="actions">
+              <div></div>
+              <button type="submit" id="startBtn">Comenzar encuesta →</button>
+            </div>
+          </div>
+        `;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+
+      const placeIndex = step - 1;
+      const place = PLACES[placeIndex];
+
+      formEl.innerHTML = `
+        <div class="card">
+          <div class="place-image-wrap">
+            <span class="place-tag">${place.label}</span>
+            <img src="${place.image}" onerror="this.onerror=null;this.src='${place.fallback}';" alt="Paisaje de Concepción ${placeIndex + 1}" />
+          </div>
+
+          <!-- P1: Sonido imaginado -->
+          <div class="q-block">
+            <label class="q-title">1. Si este lugar tuviera un sonido continuo ahora mismo, ¿qué predominaría?
+              <span class="q-hint">Marca hasta 2 opciones</span>
+            </label>
+            <div class="options-grid" data-checkbox="sound">
+              <label class="option-item"><input type="checkbox" name="sound" value="low_drone"> Zumbido grave y constante (tráfico lejano, viento, motores, agua profunda)</label>
+              <label class="option-item"><input type="checkbox" name="sound" value="mid_percussive"> Golpes secos o rítmicos (pasos, bocinas, construcción, choques)</label>
+              <label class="option-item"><input type="checkbox" name="sound" value="high_dispersed"> Murmullo agudo y disperso (voces, pájaros, hojas, roce metálico)</label>
+              <label class="option-item"><input type="checkbox" name="sound" value="reverb_silence"> Silencio denso o eco (espacio abierto, vacío, reverberación)</label>
+            </div>
+          </div>
+
+          <!-- P2: Aspereza -->
+          <div class="q-block">
+            <label class="q-title">2. Si pudieras tocar la atmósfera de este lugar, ¿qué tan ÁSPERA se sentiría?</label>
+            <div class="slider-wrap">
+              <input type="range" name="roughness" min="1" max="5" step="1" value="3" oninput="this.nextElementSibling.textContent = 'Nivel: ' + this.value + ' / 5'">
+              <div class="slider-val">Nivel: 3 / 5</div>
+              <div class="slider-labels">
+                <span>1 · Lisa, pulida, fluida</span>
+                <span>5 · Áspera, granulada, rugosa</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- P3: Dureza -->
+          <div class="q-block">
+            <label class="q-title">3. ¿Qué tan DURA o RÍGIDA se siente esta escena?</label>
+            <div class="slider-wrap">
+              <input type="range" name="rigidity" min="1" max="5" step="1" value="3" oninput="this.nextElementSibling.textContent = 'Nivel: ' + this.value + ' / 5'">
+              <div class="slider-val">Nivel: 3 / 5</div>
+              <div class="slider-labels">
+                <span>1 · Blanda, esponjosa, envolvente</span>
+                <span>5 · Dura, rígida, cortante</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- P4: Temperatura -->
+          <div class="q-block">
+            <label class="q-title">4. ¿Qué temperatura física te transmite el lugar?</label>
+            <div class="slider-wrap">
+              <input type="range" name="temperature" min="1" max="5" step="1" value="3" oninput="this.nextElementSibling.textContent = 'Nivel: ' + this.value + ' / 5'">
+              <div class="slider-val">Nivel: 3 / 5</div>
+              <div class="slider-labels">
+                <span>1 · Muy fría, húmeda o con viento</span>
+                <span>5 · Tibia, calurosa o soleada</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- P5: Peso visual -->
+          <div class="q-block">
+            <label class="q-title">5. ¿Qué "peso" visual o emocional tiene este espacio?</label>
+            <div class="slider-wrap">
+              <input type="range" name="weight" min="1" max="5" step="1" value="3" oninput="this.nextElementSibling.textContent = 'Nivel: ' + this.value + ' / 5'">
+              <div class="slider-val">Nivel: 3 / 5</div>
+              <div class="slider-labels">
+                <span>1 · Liviano, abierto, flotante</span>
+                <span>5 · Pesado, denso, opresivo</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- P6: Geometría -->
+          <div class="q-block">
+            <label class="q-title">6. Si este lugar se convirtiera en una escultura abstracta, ¿qué geometría dominaría?</label>
+            <div class="options-grid" data-radio="geometry">
+              <label class="option-item"><input type="radio" name="geometry" value="organic_fluid" required> Orgánica y fluida (ondas, curvas suaves, humo, agua en movimiento)</label>
+              <label class="option-item"><input type="radio" name="geometry" value="geometric_tense"> Geométrica y tensa (líneas rectas, ángulos agudos, bloques rígidos)</label>
+              <label class="option-item"><input type="radio" name="geometry" value="fragmented_chaotic"> Fragmentada y caótica (partículas sueltas, astillas, ruido visual)</label>
+              <label class="option-item"><input type="radio" name="geometry" value="concentric_dense"> Concéntrica y densa (capas que se envuelven, espirales, núcleos pesados)</label>
+            </div>
+          </div>
+
+          <!-- P7: Movimiento interno -->
+          <div class="q-block">
+            <label class="q-title">7. ¿Cuánta energía o movimiento interno tiene esa forma abstracta?</label>
+            <div class="slider-wrap">
+              <input type="range" name="motion" min="1" max="5" step="1" value="3" oninput="this.nextElementSibling.textContent = 'Nivel: ' + this.value + ' / 5'">
+              <div class="slider-val">Nivel: 3 / 5</div>
+              <div class="slider-labels">
+                <span>1 · Estática, congelada en el tiempo</span>
+                <span>5 · Vibrante, acelerada, en expansión</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- P8: Paleta -->
+          <div class="q-block">
+            <label class="q-title">8. Sin copiar los colores de la foto, ¿qué paleta representa mejor su energía?</label>
+            <div class="options-grid" data-radio="palette">
+              <label class="option-item"><input type="radio" name="palette" value="cold_deep" required> Tonos fríos y profundos (azules oscuros, grises, verde bosque, violeta)</label>
+              <label class="option-item"><input type="radio" name="palette" value="earth_matte"> Tonos tierra y opacos (ocres, ladrillo, café, arena, hormigón)</label>
+              <label class="option-item"><input type="radio" name="palette" value="electric_neon"> Tonos vibrantes y eléctricos (naranjos, amarillos ácidos, magenta, cian)</label>
+              <label class="option-item"><input type="radio" name="palette" value="high_contrast"> Contrastes extremos (blanco puro, negro profundo y un acento rojo o metálico)</label>
+            </div>
+          </div>
+
+          <!-- P9: Emoción -->
+          <div class="q-block">
+            <label class="q-title">9. ¿Qué emoción predomina al observar este espacio?</label>
+            <div class="options-grid" data-radio="emotion">
+              <label class="option-item"><input type="radio" name="emotion" value="calm" required> Calma / Contemplación</label>
+              <label class="option-item"><input type="radio" name="emotion" value="nostalgia"> Nostalgia / Melancolía</label>
+              <label class="option-item"><input type="radio" name="emotion" value="tension"> Tensión / Apuro / Estrés</label>
+              <label class="option-item"><input type="radio" name="emotion" value="vitality"> Energía / Vitalidad</label>
+              <label class="option-item"><input type="radio" name="emotion" value="solitude"> Extrañeza / Soledad</label>
+            </div>
+          </div>
+
+          <!-- P10: Metáfora -->
+          <div class="q-block">
+            <label class="q-title">10. Completa la frase en máximo 5 palabras:
+              <span class="q-hint">"Este lugar se siente como..." (Opcional)</span>
+            </label>
+            <input type="text" name="metaphor" maxlength="45" placeholder="Ej: viento helado cruzando el río" />
+          </div>
+
+          <div id="errorBox" class="error-msg hidden"></div>
+
+          <div class="actions">
+            <button type="button" class="secondary" id="prevBtn">← Anterior</button>
+            <button type="submit" id="nextBtn">${placeIndex === PLACES.length - 1 ? "Enviar respuestas ✓" : "Siguiente lugar →"}</button>
+          </div>
+        </div>
+      `;
+
+      attachInteractiveBehaviors();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function escapeAttr(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function attachInteractiveBehaviors() {
+      formEl.querySelectorAll('input[type="radio"]').forEach(radio => {
+        radio.addEventListener("change", () => {
+          const group = radio.closest(".options-grid");
+          group.querySelectorAll(".option-item").forEach(el => el.classList.remove("selected"));
+          radio.closest(".option-item").classList.add("selected");
+        });
+      });
+
+      const soundBoxes = formEl.querySelectorAll('input[name="sound"]');
+      soundBoxes.forEach(box => {
+        box.addEventListener("change", () => {
+          const checked = Array.from(soundBoxes).filter(b => b.checked);
+          if (checked.length > 2) {
+            box.checked = false;
+            return;
+          }
+          box.closest(".option-item").classList.toggle("selected", box.checked);
+        });
+      });
+
+      const prevBtn = document.getElementById("prevBtn");
+      if (prevBtn) {
+        prevBtn.addEventListener("click", () => {
+          if (currentStep > 1) {
+            collectedResponses.pop();
+          }
+          currentStep--;
+          renderStep(currentStep);
+        });
+      }
+    }
+
+    formEl.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(formEl);
+
+      if (currentStep === 0) {
+        participantInfo.name = (fd.get("participant_name") || "").trim();
+        participantInfo.email = (fd.get("participant_email") || "").trim();
+        currentStep = 1;
+        renderStep(currentStep);
+        return;
+      }
+
+      const errorBox = document.getElementById("errorBox");
+      errorBox.classList.add("hidden");
+
+      const sounds = fd.getAll("sound");
+      if (sounds.length === 0) {
+        errorBox.textContent = "Por favor selecciona al menos 1 sonido en la pregunta 1.";
+        errorBox.classList.remove("hidden");
+        return;
+      }
+
+      const placeIndex = currentStep - 1;
+      const norm01 = (v) => Number(((Number(v) - 1) / 4).toFixed(2));
+      const normTemp = (v) => Number(((Number(v) - 3) / 2).toFixed(2));
+
+      const entry = {
+        place_id: PLACES[placeIndex].id,
+        sensory_profile: {
+          acoustic_tokens: sounds,
+          roughness: norm01(fd.get("roughness")),
+          rigidity: norm01(fd.get("rigidity")),
+          thermal_bias: normTemp(fd.get("temperature")),
+          visual_weight: norm01(fd.get("weight"))
+        },
+        visual_parameters: {
+          geometry_archetype: fd.get("geometry"),
+          abstraction_intensity: norm01(fd.get("motion")),
+          color_palette_token: fd.get("palette"),
+          atmosphere_emotion: fd.get("emotion")
+        },
+        semantic_anchor: (fd.get("metaphor") || "").trim()
+      };
+
+      collectedResponses[placeIndex] = entry;
+
+      if (currentStep < PLACES.length) {
+        currentStep++;
+        renderStep(currentStep);
+      } else {
+        await submitAll();
+      }
+    });
+
+    async function submitAll() {
+      const nextBtn = document.getElementById("nextBtn");
+      nextBtn.disabled = true;
+      nextBtn.textContent = "Enviando datos...";
+
+      finalPayload = {
+        survey_version: "1.1-concepcion",
+        respondent_id: respondentId,
+        respondent_name: participantInfo.name || null,
+        respondent_email: participantInfo.email || null,
+        timestamp: new Date().toISOString(),
+        responses: collectedResponses
+      };
+
+      try {
+        if (GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL.startsWith("http")) {
+          await fetch(GOOGLE_SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(finalPayload)
+          });
+        }
+      } catch (err) {
+        console.warn("Error enviando a Google Sheets, se conserva respaldo local:", err);
+      }
+
+      progressBar.style.width = "100%";
+      percentText.textContent = "100%";
+      formEl.classList.add("hidden");
+      document.getElementById("progressContainer").classList.add("hidden");
+      document.getElementById("thankYouScreen").classList.remove("hidden");
+    }
+
+    document.getElementById("downloadJsonBtn").addEventListener("click", () => {
+      if (!finalPayload) return;
+      const blob = new Blob([JSON.stringify(finalPayload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `sinestesia_${respondentId}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    renderStep(0);
+  </script>
+</body>
+</html>
